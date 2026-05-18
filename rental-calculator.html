@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RentCalc">
+<title>Rental Property Calculator</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f8faf9;--card:#fff;--border:#e2e8f0;--text:#1a202c;--muted:#64748b;
+  --primary:#16a34a;--primary-light:#dcfce7;--primary-dark:#15803d;
+  --red:#ef4444;--red-light:#fef2f2;
+  --blue:#3b82f6;--blue-light:#eff6ff;
+  --violet:#8b5cf6;--violet-light:#f5f3ff;
+  --amber:#d97706;--amber-light:#fffbeb;
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',sans-serif;
+  --mono:'SF Mono','Menlo','Monaco','Courier New',monospace;
+}
+body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.5;-webkit-text-size-adjust:100%;padding-bottom:env(safe-area-inset-bottom)}
+.header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 16px}
+.header-inner{max-width:500px;margin:0 auto;height:52px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-weight:800;font-size:15px;color:var(--primary);display:flex;align-items:center;gap:6px}
+.logo svg{width:20px;height:20px}
+.nav{display:flex;gap:4px}
+.nav-btn{border:none;background:none;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .15s}
+.nav-btn.active{background:var(--primary);color:#fff}
+.nav-btn:not(.active):hover{background:#f1f5f9}
+.container{max-width:500px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px}
+.card-title{font-size:14px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card-title svg{width:16px;height:16px;color:var(--primary)}
+.field{margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+.label{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.3px}
+.input-wrap{position:relative}
+.input-wrap .prefix{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--muted);font-weight:500}
+.input-wrap .suffix{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--muted);font-weight:500}
+input[type="text"],select{width:100%;height:44px;border:1px solid var(--border);border-radius:8px;padding:0 12px;font-size:16px;font-family:var(--mono);color:var(--text);background:#fff;-webkit-appearance:none;transition:border .15s}
+input:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(22,163,74,.12)}
+.has-prefix input{padding-left:28px}
+.has-suffix input{padding-right:36px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.currency-period{display:grid;grid-template-columns:1fr auto;gap:8px}
+.currency-period select{width:auto;min-width:90px;font-family:var(--font);font-size:13px}
+.toggle-wrap{display:flex;align-items:center;gap:10px;padding:8px 0}
+.toggle{width:44px;height:24px;border-radius:12px;background:#cbd5e1;border:none;position:relative;cursor:pointer;transition:background .2s}
+.toggle.on{background:var(--primary)}
+.toggle::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.toggle.on::after{transform:translateX(20px)}
+.toggle-label{font-size:13px;color:var(--text)}
+.check-wrap{display:flex;align-items:center;gap:10px;padding:8px 0}
+.check-wrap input[type="checkbox"]{width:18px;height:18px;accent-color:var(--primary)}
+.check-wrap label{font-size:13px}
+.collapsible-btn{width:100%;border:none;background:none;display:flex;align-items:center;justify-content:space-between;padding:10px 0;cursor:pointer;font-family:var(--font)}
+.collapsible-btn span{font-size:13px;font-weight:600;color:var(--primary)}
+.collapsible-btn .opt{font-weight:400;color:var(--muted);margin-right:4px}
+.collapsible-btn svg{width:16px;height:16px;color:var(--muted);transition:transform .2s}
+.collapsible-btn.open svg{transform:rotate(180deg)}
+.collapsible-content{display:none;padding:0 0 8px 12px;border-left:2px solid var(--primary-light)}
+.collapsible-content.show{display:block}
+.hero{border-radius:12px;padding:20px;text-align:center;margin-bottom:12px}
+.hero.positive{background:var(--primary-light);border:1px solid #bbf7d0}
+.hero.negative{background:var(--red-light);border:1px solid #fecaca}
+.hero-label{font-size:13px;color:var(--muted);font-weight:500;margin-bottom:4px}
+.hero-value{font-size:32px;font-family:var(--mono);font-weight:800}
+.hero.positive .hero-value{color:var(--primary-dark)}
+.hero.negative .hero-value{color:var(--red)}
+.hero-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.metrics-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.metric{border-radius:8px;padding:10px}
+.metric.hl{border:1px solid rgba(22,163,74,.15)}
+.metric-label{font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
+.metric-value{font-size:18px;font-family:var(--mono);font-weight:700;margin-top:2px}
+.pos{color:var(--primary-dark)}.neg{color:var(--red)}.neu{color:var(--text)}
+.breakdown{border-radius:10px;padding:14px;margin-bottom:12px;background:#f8fafc}
+.bd-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:8px}
+.bd-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:3px 0}
+.bd-row .bl{color:var(--muted)}.bd-row .bv{font-family:var(--mono);font-weight:600}
+.bd-row.total{border-top:1px solid var(--border);padding-top:8px;margin-top:6px}
+.bd-row.total .bl{font-weight:700;color:var(--text)}.bd-row.total .bv{font-weight:800}
+.roi-sec{background:rgba(22,163,74,.04);border:1px solid rgba(22,163,74,.12);border-radius:10px;padding:14px;margin-bottom:12px}
+.roi-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--primary);margin-bottom:8px}
+.pb-sec{margin-top:12px;padding-top:12px;border-top:1px solid rgba(22,163,74,.12)}
+.pb-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--primary);margin-bottom:6px}
+.pb-date{font-size:20px;font-family:var(--mono);font-weight:800;color:var(--primary)}
+.pb-dur{font-size:12px;color:var(--muted);margin-top:2px}
+.prop-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px}
+.prop-name{font-weight:700;font-size:14px}
+.prop-addr{font-size:12px;color:var(--muted)}
+.prop-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.pm{text-align:center;padding:6px 4px;border-radius:6px;font-size:11px}
+.pm .pm-val{font-family:var(--mono);font-weight:700;font-size:12px}
+.pm .pm-lbl{font-size:9px;color:var(--muted);margin-top:1px}
+.pm-g{background:var(--primary-light)}.pm-g .pm-val{color:var(--primary-dark)}
+.pm-b{background:var(--blue-light)}.pm-b .pm-val{color:var(--blue)}
+.pm-v{background:var(--violet-light)}.pm-v .pm-val{color:var(--violet)}
+.pm-a{background:var(--amber-light)}.pm-a .pm-val{color:var(--amber)}
+.prop-actions{display:flex;gap:6px;margin-top:10px}
+.btn-sm{border:none;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer}
+.btn-edit{background:#f1f5f9;color:var(--text)}.btn-del{background:var(--red-light);color:var(--red)}
+.view{display:none}.view.active{display:block}
+.note{font-size:11px;color:var(--muted);font-style:italic;margin-top:8px;padding:0 4px}
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty svg{width:48px;height:48px;margin:0 auto 12px;opacity:.4}
+.add-metrics{background:#f8fafc;border-radius:10px;padding:14px}
+</style>
+</head>
+<body>
+<div class="header"><div class="header-inner">
+  <div class="logo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/><path d="M9 18v.01"/></svg>
+    RentCalc
+  </div>
+  <div class="nav">
+    <button class="nav-btn active" onclick="showView('calc',this)">New</button>
+    <button class="nav-btn" onclick="showView('saved',this)">Saved</button>
+  </div>
+</div></div>
+
+<div id="view-calc" class="view active">
+<div class="container">
+  <h2 style="font-size:18px;font-weight:800;margin-bottom:4px">Property Analysis</h2>
+  <p style="font-size:12px;color:var(--muted);margin-bottom:16px">Enter details to calculate cashflow & ROI</p>
+
+  <div class="card">
+    <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0116 0z"/><circle cx="12" cy="10" r="3"/></svg> Property Information</div>
+    <div class="field"><label class="label">Property Name</label><input type="text" id="name" value="Untitled Property" style="font-family:var(--font)"></div>
+    <div class="field"><label class="label">Property Address</label><input type="text" id="address" placeholder="123 Main St, City State" style="font-family:var(--font)"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg> Purchase Details</div>
+    <div class="field"><label class="label">Purchase Price *</label><div class="input-wrap has-prefix"><span class="prefix">$</span><input type="text" id="purchasePrice" inputmode="decimal" value="30000"></div></div>
+    <div class="field"><label class="label">Purchase Closing Cost *</label><div class="input-wrap has-prefix"><span class="prefix">$</span><input type="text" id="closingCost" inputmode="decimal" value="2000"></div></div>
+    <div class="toggle-wrap"><button class="toggle" id="isRehabToggle" onclick="toggleBtn(this)"></button><span class="toggle-label">I will be rehabbing this property</span></div>
+    <div id="rehabFields" style="display:none">
+      <div class="grid-2">
+        <div class="field"><label class="label">Rehab Cost</label><div class="input-wrap has-prefix"><span class="prefix">$</span><input type="text" id="rehabCost" inputmode="decimal" value="0"></div></div>
+        <div class="field"><label class="label">After Repair Value</label><div class="input-wrap has-prefix"><span class="prefix">$</span><input type="text" id="afterRepairValue" inputmode="decimal" value="0"></div></div>
+      </div>
+    </div>
+    <div class="field"><label class="label">Annual Appreciation Rate</label><div class="input-wrap has-suffix"><input type="text" id="propertyValueGrowth" inputmode="decimal" value="0"><span class="suffix">%</span></div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21V5a2 2 0 012-2h14a2 2 0 012 2v16"/><path d="M3 21h18"/><path d="M9 7h6"/><path d="M9 11h6"/><path d="M9 15h6"/></svg> Financing Details</div>
+    <div class="check-wrap"><input type="checkbox" id="isCashPurchase" onchange="toggleCash()"><label for="isCashPurchase">I will be purchasing with cash</label></div>
+    <div id="financingFields">
+      <div class="grid-2">
+        <div class="field"><label class="label">Down Payment *</label><div class="input-wrap has-prefix"><span class="prefix">$</span><input type="text" id="downPaymentAmount" inputmode="decimal" value="6000"></div></div>
+        <div class="field"><label class="label">Down Payment %</label><div class="input-wrap has-suffix"><input type="text" id="downPaymentPercent" inputmode="decimal" value="20"><span class="suffix">%</span></div></div>
+      </div>
+      <div class="grid-3">
+        <div class="field"><label class="label">Interest Rate</label><div class="input-wrap has-suffix"><input type="text" id="interestRate" inputmode="decimal" value="6.5"><span class="suffix">%</span></div></div>
+        <div class="field"><label class="label">Loan Term</label><div class="input-wrap has-suffix"><input type="text" id="loanTerm" inputmode="decimal" value="30"><span class="suffix">yrs</span></div></div>
+        <div class="field"><label class="label">Points</label><input type="text" id="pointsCharged" inputmode="decimal" value="0"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> Rental Income</div>
+    <div class="field"><label class="label">Gross Monthly Income *</label><div class="input-wrap has-prefix"><span class="prefix">$</span><input type="text" id="grossMonthlyIncome" inputmode="decimal" value="900"></div></div>
+    <button class="collapsible-btn" onclick="toggleCollapsible(this)"><span><span class="opt">Optional</span> Income Growth</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+    <div class="collapsible-content"><div class="field"><label class="label">Annual Income Growth</label><div class="input-wrap has-suffix"><input type="text" id="incomeGrowth" inputmode="decimal" value="0"><span class="suffix">%</span></div></div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> Expenses</div>
+    <div class="field"><label class="label">Property Taxes *</label><div class="currency-period"><div class="input-wrap has-prefix"><span class="prefix">$</span><input type="text" id="propertyTax" inputmode="decimal" value="880"></div><select id="propertyTaxPeriod"><option value="annual" selected>Annual</option><option value="monthly">Monthly</option></select></div></div>
+    <div class="field"><label class="label">Insurance *</label><div class="currency-period"><div class="input-wrap has-prefix"><span class="prefix">$</span><input type="text" id="insurance" inputmode="decimal" value="500"></div><select id="insurancePeriod"><option value="annual" selected>Annual</option><option value="monthly">Monthly</option></select></div></div>
+    <div class="grid-2">
+      <div class="field"><label class="label">Repairs & Maintenance</label><div class="input-wrap has-suffix"><input type="text" id="repairsPercent" inputmode="decimal" value="15"><span class="suffix">%</span></div></div>
+      <div class="field"><label class="label">Capital Expenditures</label><div class="input-wrap has-suffix"><input type="text" id="capExPercent" inputmode="decimal" value="10"><span class="suffix">%</span></div></div>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label class="label">Vacancy</label><div class="input-wrap has-suffix"><input type="text" id="vacancyPercent" inputmode="decimal" value="10"><span class="suffix">%</span></div></div>
+      <div class="field"><label class="label">Management Fees</label><div class="input-wrap has-suffix"><input type="text" id="managementPercent" inputmode="decimal" value="0"><span class="suffix">%</span></div></div>
+    </div>
+    <p class="note">Maintenance, vacancy, capital expenditures, and management fees are expressed as percentages of gross monthly income.</p>
+    <div style="margin-top:12px"></div>
+    <div class="grid-2">
+      <div class="field"><label class="label">Electricity</label><div class="input-wrap has-prefix has-suffix"><span class="prefix">$</span><input type="text" id="electricity" inputmode="decimal" value="85" style="padding-right:70px"><span class="suffix">per mo</span></div></div>
+      <div class="field"><label class="label">Gas</label><div class="input-wrap has-prefix has-suffix"><span class="prefix">$</span><input type="text" id="gas" inputmode="decimal" value="80" style="padding-right:70px"><span class="suffix">per mo</span></div></div>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label class="label">Water & Sewer</label><div class="input-wrap has-prefix has-suffix"><span class="prefix">$</span><input type="text" id="waterSewer" inputmode="decimal" value="70" style="padding-right:70px"><span class="suffix">per mo</span></div></div>
+      <div class="field"><label class="label">HOA Fees</label><div class="input-wrap has-prefix has-suffix"><span class="prefix">$</span><input type="text" id="hoaFees" inputmode="decimal" value="0" style="padding-right:70px"><span class="suffix">per mo</span></div></div>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label class="label">Garbage</label><div class="input-wrap has-prefix has-suffix"><span class="prefix">$</span><input type="text" id="garbage" inputmode="decimal" value="0" style="padding-right:70px"><span class="suffix">per mo</span></div></div>
+      <div class="field"><label class="label">Other</label><div class="input-wrap has-prefix has-suffix"><span class="prefix">$</span><input type="text" id="otherExpense" inputmode="decimal" value="0" style="padding-right:70px"><span class="suffix">per mo</span></div></div>
+    </div>
+    <button class="collapsible-btn" onclick="toggleCollapsible(this)"><span><span class="opt">Optional</span> Expense Growth & Sales Expenses</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+    <div class="collapsible-content">
+      <div class="grid-2">
+        <div class="field"><label class="label">Annual Expense Growth</label><div class="input-wrap has-suffix"><input type="text" id="expenseGrowth" inputmode="decimal" value="0"><span class="suffix">%</span></div></div>
+        <div class="field"><label class="label">Sales Expense</label><div class="input-wrap has-suffix"><input type="text" id="salesExpensePercent" inputmode="decimal" value="0"><span class="suffix">%</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="results"></div>
+  <div style="display:flex;gap:8px;margin:16px 0 32px">
+    <button onclick="saveProperty()" style="flex:1;height:44px;border:none;border-radius:10px;background:var(--primary);color:#fff;font-size:14px;font-weight:700;cursor:pointer">💾 Save Property</button>
+    <button onclick="resetForm()" style="height:44px;padding:0 16px;border:1px solid var(--border);border-radius:10px;background:#fff;font-size:14px;cursor:pointer">↺ Reset</button>
+  </div>
+</div>
+</div>
+
+<div id="view-saved" class="view">
+<div class="container">
+  <h2 style="font-size:18px;font-weight:800;margin-bottom:4px">Saved Properties</h2>
+  <p style="font-size:12px;color:var(--muted);margin-bottom:16px">Your saved property analyses</p>
+  <div id="savedList"></div>
+</div>
+</div>
+
+<script>
+function calcMortgage(p,r,y){if(p<=0||y<=0)return 0;if(r<=0)return p/(y*12);var m=r/100/12,n=y*12;var v=p*(m*Math.pow(1+m,n))/(Math.pow(1+m,n)-1);return isNaN(v)||!isFinite(v)?0:v;}
+
+function gv(id){var v=parseFloat((document.getElementById(id).value||"").replace(/[^0-9.\-]/g,""));return isNaN(v)?0:v;}
+
+function calculate(){
+  var pp=gv("purchasePrice"),cc=gv("closingCost");
+  var isRehab=document.getElementById("isRehabToggle").classList.contains("on");
+  var rc=isRehab?gv("rehabCost"):0,arv=isRehab?gv("afterRepairValue"):0;
+  var isCash=document.getElementById("isCashPurchase").checked;
+  var dpP=gv("downPaymentPercent"),ir=gv("interestRate"),lt=gv("loanTerm"),pts=gv("pointsCharged");
+  var gmi=gv("grossMonthlyIncome"),appr=gv("propertyValueGrowth");
+  var dp=isCash?pp:(pp*dpP/100),la=isCash?0:(pp-dp);
+  var mm=isCash?0:calcMortgage(la,ir,lt),ptsCost=la*(pts/100);
+  var tc=isCash?(pp+cc+rc):(dp+cc+rc+ptsCost);
+  var ptp=document.getElementById("propertyTaxPeriod").value;
+  var inp=document.getElementById("insurancePeriod").value;
+  var mpt=ptp==="annual"?gv("propertyTax")/12:gv("propertyTax");
+  var mi=inp==="annual"?gv("insurance")/12:gv("insurance");
+  var mr=gmi*(gv("repairsPercent")/100),mc=gmi*(gv("capExPercent")/100);
+  var mv=gmi*(gv("vacancyPercent")/100),mmg=gmi*(gv("managementPercent")/100);
+  var mu=gv("electricity")+gv("gas")+gv("waterSewer")+gv("hoaFees")+gv("garbage")+gv("otherExpense");
+  var opex=mpt+mi+mr+mc+mv+mmg+mu,te=opex+mm;
+  var cf=gmi-te,acf=cf*12,noi=(gmi-opex)*12,ds=mm*12;
+  var coc=tc>0?(acf/tc)*100:0,cap=pp>0?(noi/pp)*100:0;
+  var grm=gmi>0?pp/(gmi*12):0,er=gmi>0?(opex/gmi)*100:0;
+  var pv=(isRehab&&arv>0)?arv:pp,aa=pv*(appr/100);
+  var eq=0;
+  if(!isCash&&la>0&&ir>0&&lt>0){var mr2=ir/100/12,b=la;for(var i=0;i<12;i++){var ip=b*mr2;var prn=mm-ip;b-=prn;eq+=prn;}}
+  var tr=acf+aa+eq,roi=tc>0?(tr/tc)*100:0;
+  var pbm=null;if(tr>0&&tc>0)pbm=Math.ceil(tc/(tr/12));
+  return{mm:mm,mpt:mpt,mi:mi,mr:mr,mc:mc,mv:mv,mmg:mmg,mu:mu,opex:opex,te:te,cf:cf,acf:acf,noi:noi,coc:coc,cap:cap,tc:tc,la:la,ds:ds,grm:grm,er:er,aa:aa,roi:roi,tr:tr,eq:eq,pbm:pbm};
+}
+
+function $(v){return"$"+Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function $s(v){return(v<0?"-":"")+$(v);}
+function pct(v){return v.toFixed(2)+"%";}
+
+function renderResults(){
+  var r=calculate(),pos=r.cf>=0,pb="";
+  if(r.pbm!==null){
+    var y=Math.floor(r.pbm/12),m=r.pbm%12,d=new Date();d.setMonth(d.getMonth()+r.pbm);
+    var ds=d.toLocaleDateString("en-US",{month:"long",year:"numeric"});
+    var du=[];if(y>0)du.push(y+" yr"+(y>1?"s":""));if(m>0)du.push(m+" mo"+(m>1?"s":""));
+    pb='<div class="pb-sec"><div class="pb-label">📅 ROI Payback Date</div><div class="pb-date">'+ds+'</div><div class="pb-dur">Estimated payback in <b>'+du.join(" ")+"</b> from today</div></div>";
+  }else{pb='<div class="pb-sec"><div class="pb-label">📅 ROI Payback Date</div><div style="font-size:13px;color:var(--muted);font-style:italic">N/A — returns are negative or zero</div></div>';}
+  document.getElementById("results").innerHTML=
+    '<div class="hero '+(pos?"positive":"negative")+'"><div class="hero-label">'+(pos?"📈":"📉")+' Monthly Cashflow</div><div class="hero-value">'+$s(r.cf)+'</div><div class="hero-sub">'+$s(r.acf)+'/year</div></div>'+
+    '<div class="metrics-grid">'+
+    '<div class="metric hl" style="background:var(--primary-light)"><div class="metric-label">Cash on Cash</div><div class="metric-value '+(r.coc>0?"pos":r.coc<0?"neg":"neu")+'">'+pct(r.coc)+'</div></div>'+
+    '<div class="metric hl" style="background:var(--primary-light)"><div class="metric-label">Cap Rate</div><div class="metric-value '+(r.cap>0?"pos":"neu")+'">'+pct(r.cap)+'</div></div>'+
+    '<div class="metric hl" style="background:var(--primary-light)"><div class="metric-label">Total ROI</div><div class="metric-value '+(r.roi>0?"pos":r.roi<0?"neg":"neu")+'">'+pct(r.roi)+'</div></div>'+
+    '<div class="metric" style="background:#f8fafc"><div class="metric-label">NOI (Annual)</div><div class="metric-value '+(r.noi>=0?"pos":"neg")+'">'+$s(r.noi)+'</div></div>'+
+    '<div class="metric" style="background:#f8fafc"><div class="metric-label">Total Cash Needed</div><div class="metric-value neu">'+$(r.tc)+'</div></div>'+
+    '<div class="metric" style="background:#f8fafc"><div class="metric-label">Monthly Mortgage</div><div class="metric-value neu">'+$(r.mm)+'</div></div>'+
+    '</div>'+
+    '<div class="breakdown"><div class="bd-title">Expense Breakdown</div>'+
+    '<div class="bd-row"><span class="bl">Property Tax</span><span class="bv">'+$(r.mpt)+'/mo</span></div>'+
+    '<div class="bd-row"><span class="bl">Insurance</span><span class="bv">'+$(r.mi)+'/mo</span></div>'+
+    '<div class="bd-row"><span class="bl">Repairs & Maintenance</span><span class="bv">'+$(r.mr)+'/mo</span></div>'+
+    '<div class="bd-row"><span class="bl">Capital Expenditures</span><span class="bv">'+$(r.mc)+'/mo</span></div>'+
+    '<div class="bd-row"><span class="bl">Vacancy</span><span class="bv">'+$(r.mv)+'/mo</span></div>'+
+    '<div class="bd-row"><span class="bl">Management</span><span class="bv">'+$(r.mmg)+'/mo</span></div>'+
+    '<div class="bd-row"><span class="bl">Utilities & Other</span><span class="bv">'+$(r.mu)+'/mo</span></div>'+
+    '<div class="bd-row"><span class="bl">Mortgage</span><span class="bv">'+$(r.mm)+'/mo</span></div>'+
+    '<div class="bd-row total"><span class="bl">Total</span><span class="bv">'+$(r.te)+'/mo</span></div></div>'+
+    '<div class="roi-sec"><div class="roi-title">↗ Return on Investment Breakdown</div>'+
+    '<div class="bd-row"><span class="bl">Annual Cashflow</span><span class="bv" style="color:'+(r.acf>=0?"var(--primary-dark)":"var(--red)")+'">'+$s(r.acf)+'</span></div>'+
+    '<div class="bd-row"><span class="bl">Annual Appreciation</span><span class="bv" style="color:var(--primary-dark)">'+$(r.aa)+'</span></div>'+
+    '<div class="bd-row"><span class="bl">Equity Buildup (Yr 1)</span><span class="bv" style="color:var(--primary-dark)">'+$(r.eq)+'</span></div>'+
+    '<div class="bd-row total"><span class="bl">Total Annual Return</span><span class="bv" style="color:'+(r.tr>=0?"var(--primary-dark)":"var(--red)")+'">'+$s(r.tr)+'</span></div>'+
+    '<div class="bd-row"><span class="bl" style="font-weight:700">Total ROI</span><span class="bv" style="color:'+(r.roi>=0?"var(--primary-dark)":"var(--red)")+'">'+pct(r.roi)+'</span></div>'+
+    pb+'</div>'+
+    '<div class="add-metrics"><div class="bd-title">Additional Metrics</div>'+
+    '<div class="bd-row"><span class="bl">Loan Amount</span><span class="bv">'+$(r.la)+'</span></div>'+
+    '<div class="bd-row"><span class="bl">Debt Service (Annual)</span><span class="bv">'+$(r.ds)+'</span></div>'+
+    '<div class="bd-row"><span class="bl">GRM</span><span class="bv">'+r.grm.toFixed(2)+'</span></div>'+
+    '<div class="bd-row"><span class="bl">Expense Ratio</span><span class="bv">'+pct(r.er)+'</span></div></div>';
+}
+
+function toggleBtn(el){el.classList.toggle("on");document.getElementById("rehabFields").style.display=el.classList.contains("on")?"block":"none";renderResults();}
+function toggleCash(){document.getElementById("financingFields").style.display=document.getElementById("isCashPurchase").checked?"none":"block";renderResults();}
+function toggleCollapsible(b){b.classList.toggle("open");b.nextElementSibling.classList.toggle("show");}
+function showView(v,btn){document.querySelectorAll(".view").forEach(function(e){e.classList.remove("active")});document.getElementById("view-"+v).classList.add("active");document.querySelectorAll(".nav-btn").forEach(function(b){b.classList.remove("active")});if(btn)btn.classList.add("active");if(v==="saved")renderSaved();}
+
+var FIELDS=["purchasePrice","closingCost","rehabCost","afterRepairValue","propertyValueGrowth","downPaymentAmount","downPaymentPercent","interestRate","loanTerm","pointsCharged","grossMonthlyIncome","incomeGrowth","propertyTax","insurance","repairsPercent","capExPercent","vacancyPercent","managementPercent","electricity","gas","waterSewer","hoaFees","garbage","otherExpense","expenseGrowth","salesExpensePercent"];
+
+function getFormData(){
+  var d={name:document.getElementById("name").value,address:document.getElementById("address").value};
+  FIELDS.forEach(function(f){d[f]=gv(f);});
+  d.propertyTaxPeriod=document.getElementById("propertyTaxPeriod").value;
+  d.insurancePeriod=document.getElementById("insurancePeriod").value;
+  d.isCashPurchase=document.getElementById("isCashPurchase").checked;
+  d.isRehab=document.getElementById("isRehabToggle").classList.contains("on");
+  return d;
+}
+
+function loadFormData(d){
+  document.getElementById("name").value=d.name||"Untitled Property";
+  document.getElementById("address").value=d.address||"";
+  FIELDS.forEach(function(f){document.getElementById(f).value=d[f]||0;});
+  document.getElementById("propertyTaxPeriod").value=d.propertyTaxPeriod||"annual";
+  document.getElementById("insurancePeriod").value=d.insurancePeriod||"annual";
+  document.getElementById("isCashPurchase").checked=!!d.isCashPurchase;
+  toggleCash();
+  var rb=document.getElementById("isRehabToggle");
+  if(d.isRehab)rb.classList.add("on");else rb.classList.remove("on");
+  document.getElementById("rehabFields").style.display=d.isRehab?"block":"none";
+  renderResults();
+}
+
+function getProps(){try{return JSON.parse(localStorage.getItem("rentcalc")||"[]");}catch(e){return[];}}
+function setProps(a){localStorage.setItem("rentcalc",JSON.stringify(a));}
+
+var editingId=null;
+function saveProperty(){
+  var d=getFormData(),props=getProps();
+  if(editingId){var i=props.findIndex(function(p){return p.id===editingId;});if(i>=0){d.id=editingId;d.updatedAt=new Date().toISOString();d.createdAt=props[i].createdAt;props[i]=d;}editingId=null;alert("Property updated!");}
+  else{d.id="p_"+Date.now();d.createdAt=new Date().toISOString();d.updatedAt=d.createdAt;props.unshift(d);alert("Property saved!");}
+  setProps(props);
+}
+
+function deleteProperty(id){if(!confirm("Delete this property?"))return;setProps(getProps().filter(function(p){return p.id!==id;}));renderSaved();}
+
+function editProperty(id){
+  var p=getProps().find(function(x){return x.id===id;});
+  if(!p)return;editingId=id;loadFormData(p);
+  document.querySelectorAll(".view").forEach(function(e){e.classList.remove("active")});
+  document.getElementById("view-calc").classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(function(b,i){b.classList.toggle("active",i===0);});
+  window.scrollTo(0,0);
+}
+
+function esc(s){var d=document.createElement("div");d.textContent=s;return d.innerHTML;}
+
+function renderSaved(){
+  var props=getProps(),el=document.getElementById("savedList");
+  if(!props.length){el.innerHTML='<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg><p>No saved properties yet.<br>Analyze a property and hit Save!</p></div>';return;}
+  var h="",saved=getFormData(),savedEid=editingId;
+  props.forEach(function(p){
+    loadFormData(p);var r=calculate();
+    h+='<div class="prop-card"><div><div class="prop-name">'+esc(p.name)+'</div><div class="prop-addr">📍 '+esc(p.address||"No address")+'</div></div>';
+    h+='<div class="prop-metrics">';
+    h+='<div class="pm pm-g"><div class="pm-val">'+$s(r.cf)+'</div><div class="pm-lbl">Cashflow/mo</div></div>';
+    h+='<div class="pm pm-b"><div class="pm-val">'+pct(r.coc)+'</div><div class="pm-lbl">CoC Return</div></div>';
+    h+='<div class="pm pm-v"><div class="pm-val">'+pct(r.cap)+'</div><div class="pm-lbl">Cap Rate</div></div>';
+    h+='<div class="pm pm-a"><div class="pm-val">'+pct(r.roi)+'</div><div class="pm-lbl">Total ROI</div></div>';
+    h+='</div><div class="prop-actions"><button class="btn-sm btn-edit" onclick="editProperty(\''+p.id+'\')">✏️ Edit</button><button class="btn-sm btn-del" onclick="deleteProperty(\''+p.id+'\')">🗑️ Delete</button></div></div>';
+  });
+  loadFormData(saved);editingId=savedEid;
+  el.innerHTML=h;
+}
+
+function resetForm(){
+  editingId=null;
+  document.getElementById("name").value="Untitled Property";
+  document.getElementById("address").value="";
+  var defs={purchasePrice:0,closingCost:0,rehabCost:0,afterRepairValue:0,propertyValueGrowth:0,downPaymentAmount:0,downPaymentPercent:20,interestRate:6.5,loanTerm:30,pointsCharged:0,grossMonthlyIncome:0,incomeGrowth:0,propertyTax:0,insurance:0,repairsPercent:15,capExPercent:10,vacancyPercent:10,managementPercent:0,electricity:0,gas:0,waterSewer:0,hoaFees:0,garbage:0,otherExpense:0,expenseGrowth:0,salesExpensePercent:0};
+  Object.keys(defs).forEach(function(k){document.getElementById(k).value=defs[k];});
+  document.getElementById("propertyTaxPeriod").value="annual";
+  document.getElementById("insurancePeriod").value="annual";
+  document.getElementById("isCashPurchase").checked=false;toggleCash();
+  document.getElementById("isRehabToggle").classList.remove("on");
+  document.getElementById("rehabFields").style.display="none";
+  renderResults();window.scrollTo(0,0);
+}
+
+document.addEventListener("input",function(e){
+  if(e.target.id==="downPaymentPercent"){var pp=gv("purchasePrice");document.getElementById("downPaymentAmount").value=(pp*(parseFloat(e.target.value)||0)/100).toFixed(0);}
+  if(e.target.id==="downPaymentAmount"){var pp2=gv("purchasePrice");document.getElementById("downPaymentPercent").value=pp2>0?((parseFloat(e.target.value)||0)/pp2*100).toFixed(1):"0";}
+  if(e.target.id==="purchasePrice"){var p=parseFloat(e.target.value)||0;document.getElementById("downPaymentAmount").value=(p*gv("downPaymentPercent")/100).toFixed(0);}
+  renderResults();
+});
+document.addEventListener("change",function(e){if(e.target.tagName==="SELECT")renderResults();});
+renderResults();
+</script>
+</body>
+</html>
